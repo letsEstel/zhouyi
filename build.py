@@ -86,5 +86,9 @@ html = tpl.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
 out = pathlib.Path(__file__).parent / "index.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")
+docs = pathlib.Path(__file__).parent / "docs"
+docs.mkdir(exist_ok=True)
+(docs / "index.html").write_text(html, encoding="utf-8")
+(docs / ".nojekyll").write_text("", encoding="utf-8")
 chars = sum(len(re.sub(r"\s", "", p.read_text(encoding="utf-8"))) for p in D.glob("*.txt"))
 print("ok", out, len(html), "bytes;", chars, "chars of text")

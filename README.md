@@ -19,7 +19,7 @@ data/        经传原文与白话（每卦一行一项，见 g01.txt 的格式�
 dict/        词典：z1.txt 单字，ci.txt 词条（字|拼音|释义）
 template.html  页面模板
 build.py     生成 index.html
-index.html   发布的网站（GitHub Pages 从仓库根目录发布）
+index.html   发布的网站（docs/index.html 为同一份，Pages 选根目录或 /docs 均可）
 ```
 
 修改 `data/` 或 `dict/` 后运行 `python3 build.py` 重新生成页面。
