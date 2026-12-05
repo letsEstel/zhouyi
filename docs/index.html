@@ -131,6 +131,38 @@ body.no-bh .para.note .bh{display:block}
 .empty{color:var(--muted);font-family:var(--sans);font-size:14px}
 
 .zw.zt{margin-top:22px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:28px}
+.book{display:flex;flex-direction:column;gap:4px;padding:22px 22px 20px;border:1px solid var(--rule);border-radius:6px;color:var(--fg)}
+.book:hover{text-decoration:none;border-color:var(--accent)}
+.book .bt{font-size:1.5em;font-weight:600;letter-spacing:.12em}
+.book .bs{font-family:var(--sans);font-size:13px;color:var(--accent)}
+.book .bd{font-family:var(--sans);font-size:13.5px;color:var(--muted);line-height:1.7;margin-top:6px}
+.juans{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px;margin:6px 0 26px;font-family:var(--sans);font-size:13.5px}
+.juans a{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding:7px 8px;border-radius:4px;color:var(--fg);line-height:1.5}
+.juans a:hover{background:var(--accent-soft);text-decoration:none}
+.juans b{font-family:var(--serif);font-weight:600}.juans span{color:var(--muted)}
+.juans i{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--faint)}
+.juans em{grid-column:1/-1;font-style:normal;font-size:11px;color:var(--accent)}
+.side details.dyn{margin:2px 0}
+.side summary{cursor:pointer;padding:6px 8px;border-radius:4px;font-weight:600;color:var(--fg);list-style:none}
+.side summary::-webkit-details-marker{display:none}
+.side summary span{float:right;font-weight:400;font-size:12px;color:var(--faint)}
+.side summary:hover{background:var(--accent-soft)}
+.side .list small{margin-left:8px;color:var(--faint);font-size:12px}
+h3.yr{font-size:1.05em;font-weight:600;color:var(--accent);letter-spacing:.08em;margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--rule)}
+h3.yr+h3.yr{margin-top:0;padding-top:0;border-top:0}
+h3.yr .ad{font-family:var(--sans);font-size:12px;font-weight:400;color:var(--faint);margin-left:12px;letter-spacing:0}
+.tjp{margin:0 0 16px}.tjp .yw{font-size:1em;line-height:2;text-indent:2em;margin:0}
+.tjp.lun{border-left:2px solid var(--accent);padding:4px 0 4px 16px;margin:18px 0 0}.tjp.lun .yw{text-indent:2em}.tjp.lun:first-child .yw,.tjp.lun:not(.cont) .yw{text-indent:0}
+.tjp.lun.cont{margin-top:0;padding-top:12px}.tjp.lun+.tjp:not(.lun){margin-top:22px}
+.tjp .bh{margin-top:8px}
+.tjn{margin:0}
+sup.hz{font-family:var(--sans);font-size:10.5px;color:var(--accent);cursor:pointer;padding:0 1px;margin:0 1px;border-radius:2px;vertical-align:super;line-height:0;opacity:.75}
+sup.hz:hover,sup.hz.hl{opacity:1;background:var(--accent-soft)}
+body.no-hz sup.hz{display:none}
+body:not([data-book="tj"]) #tHz{display:none}
+body[data-book="tj"] #tZh{display:none}
+.dict .sense.note{font-family:var(--serif);font-size:15px;line-height:1.9}
 .cite{font-family:var(--sans);font-size:12.5px;color:var(--faint);margin:10px 0 0}
 .lead{color:var(--muted);font-size:.92em}
 .sd{font-family:var(--sans);font-size:14px;color:var(--muted);margin:0 0 10px;line-height:1.75}
@@ -157,6 +189,8 @@ body .src .c.hl,body .src .c.hl:hover{background:var(--accent);color:var(--bg)}
 .dict .dfoot{display:flex;gap:16px;padding-top:6px}
 .dict .dfoot button{color:var(--accent);font-size:13px;min-height:32px}
 .xline .lab{font-family:var(--sans);font-size:11.5px;color:var(--faint);margin-right:8px}
+@media (max-width:600px){.bar{gap:9px;padding:0 10px;font-size:13.5px}.bar input{width:64px;padding:5px 6px}.bar .title{letter-spacing:.02em}}
+@media (max-width:380px){.bar input{display:none}}
 @media (max-width:600px){.dict{left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-height:55vh;border-radius:10px 10px 0 0;border-width:1px 0 0}}
 @media (max-width:900px){
   #menuBtn{display:inline}
@@ -176,12 +210,14 @@ body .src .c.hl,body .src .c.hl:hover{background:var(--accent);color:var(--bg)}
 <body>
 <header class="bar">
   <button id="menuBtn" class="ctl" aria-label="目录">目录</button>
-  <a class="title" href="#home">周易</a>
+  <a class="title" id="bookTitle" href="#zy">周易</a>
+  <a class="ctl hide-s" href="#home">书架</a>
   <span class="sp"></span>
   <input id="q" type="search" placeholder="检索原文" aria-label="检索">
   <button class="ctl" id="tDict" aria-pressed="true" title="点击原文中的字查词典">词典</button>
   <button class="ctl" id="tBh" aria-pressed="true">白话</button>
   <button class="ctl" id="tZh" aria-pressed="true">传</button>
+  <button class="ctl" id="tHz" aria-pressed="true" title="胡三省注">胡注</button>
   <button class="ctl hide-s" id="fMinus" aria-label="缩小字号">A−</button>
   <button class="ctl hide-s" id="fPlus" aria-label="放大字号">A+</button>
   <button class="ctl" id="tTheme">夜读</button>
@@ -217,7 +253,7 @@ const STAGES=[
  {k:"附录",d:"按易传读法挑出的系辞、说卦选读，以及把散附在各卦的彖辞、象辞集成的单篇汇编。",items:[
    {id:"xici-core",t:"系辞选读"},{id:"shuogua-core",t:"说卦选读"},{id:"tuan",t:"彖传 · 汇编"},{id:"xiang",t:"象传 · 汇编"}]},
 ];
-const SEQ=[{id:"home",t:"目录"}];
+const SEQ=[{id:"zy",t:"目录"}];
 STAGES.forEach(s=>{
   if(s.grid){for(let n=s.grid[0];n<=s.grid[1];n++)SEQ.push({id:"g"+n,t:n+" "+G[n-1].name,n})}
   else s.items.forEach(it=>SEQ.push(it));
@@ -228,7 +264,7 @@ function hexHTML(bits,cls,on){let h=`<div class="${cls}">`;for(let i=5;i>=0;i--)
 const cell=n=>`<a href="#g${n}" data-r="g${n}" title="${n} ${G[n-1].full}"><span class="s">${SYM(n)}</span><span class="t">${G[n-1].name}</span></a>`;
 
 function buildSide(){
-  let h=`<div class="list"><a href="#home" data-r="home">目录</a></div>`;
+  let h=`<div class="list"><a href="#home">书架</a><a href="#zy" data-r="zy">周易 · 目录</a></div>`;
   STAGES.forEach((s,i)=>{
     h+=`<h4>${cnum(i+1)} · ${s.k}</h4>`;
     if(s.grid){h+=`<div class="grid">`;for(let n=s.grid[0];n<=s.grid[1];n++)h+=cell(n);h+=`</div>`}
@@ -297,7 +333,7 @@ function homePage(){
 
 const xs=Z["xici-shang"],xx=Z["xici-xia"],sg=Z["shuogua"],xg=Z["xugua"];
 const PAGES={
-  home:()=>homePage(),
+  zy:()=>homePage(),
   intro:()=>head("导读",DATA.intro.title)+allChaps(DATA.intro),
   "xici-core":()=>head("附录","系辞选读")+`<p class="gai">从系辞上下传选出最能代表易传理论的七章，先读这些。其余各章留到最后通读全篇时再读。</p>`
      +[0,1,2,4,11].map(i=>chap(xs,i,true,"系辞上传 · ")).join("")+[8,9].map(i=>chap(xx,i,true,"系辞下传 · ")).join(""),
@@ -341,25 +377,140 @@ function searchPage(q){
 
 /* router: #id 或 #id-锚点 */
 function parse(raw){
+  if(raw==="home"||raw==="tj"||/^tj-\d{3}$/.test(raw))return[raw,null];
   if(PAGES[raw]||/^g\d+$/.test(raw))return[raw,null];
   const m=raw.match(/^(.+)-(c\d+|y\d|wenyan)$/);
   if(m&&(PAGES[m[1]]||/^g\d+$/.test(m[1])))return[m[1],m[2]];
   return["home",null];
 }
+let BOOK="";
+function setBook(b){
+  if(BOOK===b)return;BOOK=b;document.body.dataset.book=b;
+  const t=document.getElementById("bookTitle");
+  if(b==="tj"){t.textContent="资治通鉴";t.href="#tj";tjSide()}else{t.textContent=b==="zy"?"周易":"书架";t.href=b==="zy"?"#zy":"#home";buildSide()}
+}
 function route(){
   const [r,anchor]=parse(decodeURIComponent(location.hash.slice(1))||"home");
   const page=document.getElementById("page");
+  if(r==="home"){setBook("home");page.innerHTML=shelfPage();document.title="书架";closeDict();document.body.classList.remove("menu");scrollTo(0,0);return}
+  if(r==="tj"||r.startsWith("tj-")){setBook("tj");tjRoute(r);return}
+  setBook("zy");
   let id=r,title;
   if(/^g\d+$/.test(r)&&+r.slice(1)>=1&&+r.slice(1)<=64){page.innerHTML=guaPage(+r.slice(1));title=G[+r.slice(1)-1].full}
-  else{if(!PAGES[r])id="home";page.innerHTML=PAGES[id]();title=(SEQ[POS[id]]||{}).t}
+  else{if(!PAGES[r])id="zy";page.innerHTML=PAGES[id]();title=(SEQ[POS[id]]||{}).t}
   page.innerHTML+=pnHTML(id);
   wrapSrc(page);closeDict();
-  document.title=(title&&id!=="home"?title+" · ":"")+"周易";
+  document.title=(title&&id!=="zy"?title+" · ":"")+"周易";
   document.querySelectorAll("#side a").forEach(a=>a.classList.toggle("on",a.dataset.r===id));
   const on=document.querySelector("#side a.on");if(on)on.scrollIntoView({block:"nearest"});
   document.body.classList.remove("menu");
   const t=anchor&&document.getElementById(anchor.startsWith("c")?r+"-"+anchor:anchor);
   if(t)scrollTo(0,t.getBoundingClientRect().top+scrollY-64);else scrollTo(0,0);
+}
+
+/* 书架 */
+function shelfPage(){
+  return `<div class="cover"><h1>书架</h1><div class="sub">原文 · 白话 · 词典</div>
+  <div class="shelf">
+   <a class="book" href="#zy"><span class="bt">周易</span><span class="bs">经 · 十翼</span><span class="bd">依王弼注本编次，经传全文附白话；彖、象、文言随经，系辞以下接后。</span></a>
+   <a class="book" href="#tj"><span class="bt">资治通鉴</span><span class="bs">司马光 · 胡三省注</span><span class="bd">二百九十四卷，起周威烈王二十三年，迄后周显德六年，凡一千三百六十二年。原文全本，胡注随文，白话逐卷增补。</span></a>
+  </div></div>`;
+}
+
+/* 资治通鉴 */
+const pad3=n=>String(n).padStart(3,"0");
+const CN10="〇一二三四五六七八九";
+function cnumBig(n){const h=Math.floor(n/100),r=n%100;return (h?CN10[h]+"百"+(r&&r<10?"零":""):"")+(r?(h&&r<20&&r>=10?"一":"")+cnum(r):"")}
+let TJI=null;const TJC={};
+const dyn=ji=>ji.replace(/[一二三四五六七八九十]+$/,"");
+async function tjIndex(){if(!TJI){const r=await fetch("tongjian/index.json");TJI=await r.json()}return TJI}
+async function tjGet(n){
+  if(TJC[n])return TJC[n];
+  const d=await (await fetch(`tongjian/${pad3(n)}.json`)).json();
+  const it=(await tjIndex())[n-1];
+  if(it&&it.bh){try{d.b=await (await fetch(`tongjian/bh/${pad3(n)}.json`)).json()}catch(e){d.b={}}}else d.b={};
+  return TJC[n]=d;
+}
+function tjGroups(idx){const g=[];idx.forEach(it=>{const k=dyn(it.ji);if(!g.length||g[g.length-1].k!==k)g.push({k,items:[]});g[g.length-1].items.push(it)});return g}
+async function tjSide(){
+  const side=document.getElementById("side");side.innerHTML=`<div class="list"><a href="#home">书架</a><a href="#tj" data-r="tj">资治通鉴 · 目录</a></div><p class="empty" style="padding:8px">载入目录…</p>`;
+  let idx;try{idx=await tjIndex()}catch(e){side.lastChild.textContent="目录载入失败";return}
+  if(BOOK!=="tj")return;
+  let h=`<div class="list"><a href="#home">书架</a><a href="#tj" data-r="tj">资治通鉴 · 目录</a></div>`;
+  tjGroups(idx).forEach(g=>{
+    h+=`<details class="dyn" data-k="${g.k}"><summary>${g.k}<span>${g.items.length} 卷</span></summary><div class="list">`+
+      g.items.map(it=>`<a href="#tj-${pad3(it.n)}" data-r="tj-${pad3(it.n)}">卷${cnumBig(it.n)}<small>${esc(it.ji)}${it.bh?" · 白话":""}</small></a>`).join("")+`</div></details>`;
+  });
+  side.innerHTML=h;markSide();
+}
+function markSide(){
+  const id=(location.hash.slice(1)||"home");
+  document.querySelectorAll("#side a").forEach(a=>a.classList.toggle("on",a.dataset.r===id));
+  const on=document.querySelector("#side a.on");
+  if(on){const d=on.closest("details");if(d)d.open=true;on.scrollIntoView({block:"nearest"})}
+}
+const CNDIG={"〇":0,"○":0,"零":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+function yearOf(note){
+  const m=note&&note.match(/^（([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])、(前)?([〇○零一二三四五六七八九]+)）/);
+  if(!m)return null;const y=+[...m[3]].map(c=>CNDIG[c]).join("");
+  return {gz:m[1],ad:m[2]?"前"+y:"公元"+y};
+}
+function segHTML(segs){
+  return segs.map(x=>typeof x==="number"?`<sup class="hz" data-n="${x}">${x}</sup>`:`<span class="src">${esc(x)}</span>`).join("");
+}
+async function tjRoute(r){
+  const page=document.getElementById("page");closeDict();document.body.classList.remove("menu");
+  const tok=Symbol();tjRoute.tok=tok;
+  if(r==="tj"){
+    page.innerHTML=head("资治通鉴","目录");
+    let idx;try{idx=await tjIndex()}catch(e){page.innerHTML+=`<p class="empty">目录载入失败，请联网后重试。</p>`;return}
+    if(tjRoute.tok!==tok)return;
+    let h=`<div class="cover"><h1>资治通鉴</h1><div class="sub">宋 司马光 撰 · 元 胡三省 音注</div>
+     <p class="lead">二百九十四卷，按年记事，起周威烈王二十三年（前403）三家分晋，迄后周世宗显德六年（959），凡十六朝一千三百六十二年。正文之后的小号数字是胡三省注，点开可读；顶栏“胡注”可将其隐去。“臣光曰”是司马光的史论。白话从卷一起逐卷增补。</p>`;
+    tjGroups(idx).forEach(g=>{
+      h+=`<h2>${g.k}</h2><div class="juans">`+g.items.map(it=>`<a href="#tj-${pad3(it.n)}"><b>卷${cnumBig(it.n)}</b><span>${esc(it.ji)}</span><i>${esc(it.span.replace(/。$/,""))}</i>${it.bh?'<em>白话</em>':""}</a>`).join("")+`</div>`;
+    });
+    page.innerHTML=h+`<p class="cite">底本为网络流传的简体胡注本，繁简转换偶有讹误（如“乾”作“干”、“著”作“着”），已修正少数显见者。</p></div>`;
+    document.title="资治通鉴";markSide();scrollTo(0,0);return;
+  }
+  const n=+r.slice(3);
+  page.innerHTML=head("资治通鉴",`卷${cnumBig(n)}`)+`<p class="empty">载入中…</p>`;scrollTo(0,0);
+  let d;try{d=await tjGet(n)}catch(e){page.innerHTML=head("资治通鉴",`卷${cnumBig(n)}`)+`<p class="empty">这一卷载入失败，请联网后重试（读过的卷可离线阅读）。</p>`;return}
+  if(tjRoute.tok!==tok)return;
+  const hasB=Object.keys(d.b).some(k=>k!=="_lun");
+  const lun=new Set();(d.b._lun||[]).forEach(([a,b])=>{for(let i=a;i<=b;i++)lun.add(i)});
+  let h=`<div class="head" style="display:block"><div class="meta">资治通鉴 · ${esc(d.ji)}</div><h1>卷${cnumBig(n)}</h1><div class="sub">${esc(d.span)}</div></div>`;
+  if(!hasB)h+=`<p class="gai">这一卷的白话还没有做，目前只有原文和胡注。</p>`;
+  d.p.forEach((segs,i)=>{
+    const k=d.k[i],txt=segs.filter(x=>typeof x==="string").join("");
+    const bh=d.b[i]?`<p class="bh">${esc(d.b[i])}</p>`:"";
+    if(!txt){h+=`<p class="tjn">${segHTML(segs)}</p>`;return}
+    if(k==="h"){
+      const nid=segs.find(x=>typeof x==="number");const y=nid?yearOf(d.notes[nid-1]):null;
+      h+=`<h3 class="yr" id="p${i}">${segHTML(segs)}${y?`<span class="ad">${y.gz} · ${y.ad}</span>`:""}</h3>${bh}`;return;
+    }
+    const isLun=k==="c"||lun.has(i),prevLun=i>0&&(d.k[i-1]==="c"||lun.has(i-1));
+    h+=`<div class="tjp${isLun?" lun":""}${isLun&&prevLun?" cont":""}" id="p${i}"><p class="yw">${segHTML(segs)}</p>${bh}</div>`;
+  });
+  h+=`<div class="pn">${n>1?`<a href="#tj-${pad3(n-1)}">← 卷${cnumBig(n-1)}</a>`:'<a href="#tj">← 目录</a>'}${n<294?`<a href="#tj-${pad3(n+1)}">卷${cnumBig(n+1)} →</a>`:"<span></span>"}</div>`;
+  page.innerHTML=h;page.dataset.juan=n;wrapSrc(page);
+  document.title=`卷${cnumBig(n)} ${d.ji} · 资治通鉴`;markSide();scrollTo(0,0);
+}
+function openNote(sup){
+  closeDict();
+  const n=+sup.dataset.n,d=TJC[+document.getElementById("page").dataset.juan];if(!d)return;
+  sup.classList.add("hl");hlEls.push(sup);
+  dictEl.innerHTML=`<button class="x" aria-label="关闭">×</button><div class="ent"><div class="hw" style="font-size:16px">胡三省注 ${n}</div><p class="sense note">${esc(d.notes[n-1]||"")}</p></div>`;
+  dictEl.hidden=false;placePop(sup);
+}
+async function tjSearch(q){
+  q=q.trim();const page=document.getElementById("page");
+  const n=+page.dataset.juan||1;const d=await tjGet(n);
+  let h=head(`资治通鉴 · 卷${cnumBig(n)} 内检索`,esc(q));
+  const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g");
+  const hits=[];d.p.forEach((segs,i)=>{const t=segs.filter(x=>typeof x==="string").join("");if(t.includes(q))hits.push([i,t])});
+  h+=hits.length?`<p class="empty">本卷 ${hits.length} 段。全书检索还在做。</p>`+hits.map(([i,t])=>`<div class="res"><div class="where"><a href="#tj-${pad3(n)}" data-p="${i}">第 ${i+1} 段</a></div><div>${esc(t).replace(re,m=>`<mark>${m}</mark>`)}</div></div>`).join(""):`<p class="empty">本卷原文中没有“${esc(q)}”。</p>`;
+  page.innerHTML=h;scrollTo(0,0);
 }
 
 /* 词典 */
@@ -394,9 +545,11 @@ function openDict(span){
   words.slice(0,3).forEach(([w])=>{h+=`<div class="ent"><div class="hw">${w}<span class="pyh">${esc(CI[w][0])}</span></div>${glossHTML(CI[w][1])}</div>`});
   h+=`<div class="ent"><div class="hw">${ch}<span class="pyh">${z?esc(z[0]):""}</span></div>${z?glossHTML(z[1]):'<p class="sense">未收</p>'}</div>`;
   h+=`<div class="dfoot"><button data-q="${ch}">检索“${ch}”</button>${best?`<button data-q="${best[0]}">检索“${best[0]}”</button>`:""}</div>`;
-  dictEl.innerHTML=h;dictEl.hidden=false;
+  dictEl.innerHTML=h;dictEl.hidden=false;placePop(span);
+}
+function placePop(el){
   if(innerWidth>600){
-    const r=span.getBoundingClientRect(),W=dictEl.offsetWidth,H=dictEl.offsetHeight;
+    const r=el.getBoundingClientRect(),W=dictEl.offsetWidth,H=dictEl.offsetHeight;
     let x=Math.min(Math.max(12,r.left-20),innerWidth-W-12),y=r.bottom+10;
     if(y+H>innerHeight-12)y=Math.max(64,r.top-H-10);
     dictEl.style.left=x+"px";dictEl.style.top=y+"px";
@@ -404,6 +557,7 @@ function openDict(span){
 }
 const dictBtn=document.getElementById("tDict");
 document.getElementById("page").addEventListener("click",e=>{
+  const sup=e.target.closest("sup.hz");if(sup){e.preventDefault();openNote(sup);return}
   const c=e.target.closest(".c");
   if(c&&dictBtn.getAttribute("aria-pressed")==="true"&&!getSelection().toString()){e.preventDefault();openDict(c)}
   else if(!e.target.closest(".dict"))closeDict();
@@ -411,7 +565,7 @@ document.getElementById("page").addEventListener("click",e=>{
 dictEl.addEventListener("click",e=>{
   if(e.target.closest(".x"))closeDict();
   const q=e.target.dataset&&e.target.dataset.q;
-  if(q){closeDict();qi.value=q;document.getElementById("page").innerHTML=searchPage(q);scrollTo(0,0)}
+  if(q){closeDict();qi.value=q;doSearch(q)}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDict()});
 addEventListener("scroll",()=>{if(innerWidth>600&&!dictEl.hidden){closeDict()}},{passive:true});
@@ -424,6 +578,7 @@ function setToggle(btn,cls,key){
 setToggle(document.getElementById("tBh"),"no-bh","bh");
 setToggle(dictBtn,"no-dict","dict");
 setToggle(document.getElementById("tZh"),"no-zhuan","zh");
+setToggle(document.getElementById("tHz"),"no-hz","hz");
 const themeBtn=document.getElementById("tTheme");
 function applyTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==="night"?"白天":"夜读";document.querySelector('meta[name="theme-color"]').content=t==="night"?"#000000":"#ffffff"}
 applyTheme(store.get("theme",(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"night":"day"));
@@ -435,15 +590,17 @@ document.getElementById("fMinus").onclick=()=>{fs=Math.max(15,fs-1);applyFs();st
 document.getElementById("menuBtn").onclick=()=>document.body.classList.toggle("menu");
 document.querySelector("main").addEventListener("click",()=>document.body.classList.remove("menu"));
 const qi=document.getElementById("q");let qt;
-qi.addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{if(!qi.value.trim()){route();return}document.getElementById("page").innerHTML=searchPage(qi.value);scrollTo(0,0)},250)});
+function doSearch(q){if(BOOK==="tj"){tjSearch(q);return}if(BOOK!=="zy")setBook("zy");document.getElementById("page").innerHTML=searchPage(q);scrollTo(0,0)}
+qi.addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{if(!qi.value.trim()){route();return}doSearch(qi.value)},250)});
 addEventListener("hashchange",()=>{qi.value="";route()});
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="INPUT"||e.altKey||e.ctrlKey||e.metaKey)return;
-  const [r]=parse(location.hash.slice(1)||"home");const i=POS[r];if(i===undefined)return;
+  const [r]=parse(location.hash.slice(1)||"home");
+  if(r.startsWith("tj-")){const n=+r.slice(3);if(e.key==="ArrowLeft"&&n>1)location.hash="tj-"+pad3(n-1);if(e.key==="ArrowRight"&&n<294)location.hash="tj-"+pad3(n+1);return}
+  const i=POS[r];if(i===undefined)return;
   if(e.key==="ArrowLeft"&&i>0)location.hash=SEQ[i-1].id;
   if(e.key==="ArrowRight"&&i<SEQ.length-1)location.hash=SEQ[i+1].id;
 });
-buildSide();
 route();
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window.self)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }

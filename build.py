@@ -96,3 +96,34 @@ sw = out.parent / "sw.js"
 sw.write_text(sw.read_text(encoding="utf-8").replace("__BUILD__", build_id), encoding="utf-8")
 chars = sum(len(re.sub(r"\s", "", p.read_text(encoding="utf-8"))) for p in D.glob("*.txt"))
 print("ok", out, len(html), "bytes;", chars, "chars of text")
+
+
+# ---- 资治通鉴：白话编译 ----
+TJ = pathlib.Path(__file__).parent / "docs" / "tongjian"
+BH = pathlib.Path(__file__).parent / "tongjian" / "baihua"
+if TJ.exists():
+    idx = json.loads((TJ / "index.json").read_text(encoding="utf-8"))
+    (TJ / "bh").mkdir(exist_ok=True)
+    done = []
+    for it in idx:
+        f = BH / f"{it['n']:03d}.txt"
+        out_bh = TJ / "bh" / f"{it['n']:03d}.json"
+        if f.exists():
+            m = {}
+            for line in f.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"): continue
+                if line.startswith("@lun"):
+                    a, b = line.split()[1].split("-")
+                    m.setdefault("_lun", []).append([int(a), int(b)]); continue
+                k, _, v = line.partition("|")
+                k = int(k)
+                assert 0 <= k < it["np"], (f.name, k)
+                m[str(k)] = v.strip()
+            out_bh.write_text(json.dumps(m, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            it["bh"] = 1; done.append(it["n"])
+        else:
+            it.pop("bh", None)
+            if out_bh.exists(): out_bh.unlink()
+    (TJ / "index.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("tongjian baihua:", done)
