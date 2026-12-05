@@ -1,5 +1,5 @@
 // 离线缓存：版本号随每次构建更新
-const CACHE = "zhouyi-1a33a1683a";
+const CACHE = "zhouyi-f13b0fa8e0";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

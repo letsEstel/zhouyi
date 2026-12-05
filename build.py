@@ -79,8 +79,8 @@ def load_dict(f):
         k,py,gl=l.split("|")
         out[k]=[py,gl]
     return out
-data["zi"]=load_dict("z1.txt")
-data["ci"]=load_dict("ci.txt")
+data["zi"]={**load_dict("z2.txt"),**load_dict("z1.txt")}  # z1 周易用字；z2 资治通鉴补字
+data["ci"]={**load_dict("ci2.txt"),**load_dict("ci.txt")}  # ci2 通鉴官名制度词
 tpl = (pathlib.Path(__file__).parent / "template.html").read_text(encoding="utf-8")
 html = tpl.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
 out = pathlib.Path(__file__).parent / "docs" / "index.html"
