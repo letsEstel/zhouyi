@@ -14,8 +14,8 @@
   --fs:19px;
 }
 [data-theme="night"],[data-theme="dark"]{
-  --bg:#16181b; --fg:#d8d4cc; --muted:#8e8a83; --faint:#6a6660; --rule:#2a2d31;
-  --accent:#8fb3d9; --accent-soft:rgba(143,179,217,.10); --side:#1a1c20;
+  --bg:#000000; --fg:#d4d4d4; --muted:#8c8c8c; --faint:#5e5e5e; --rule:#1f1f1f;
+  --accent:#8fb3d9; --accent-soft:rgba(255,255,255,.07); --side:#000000;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
@@ -419,7 +419,7 @@ setToggle(document.getElementById("tBh"),"no-bh","bh");
 setToggle(dictBtn,"no-dict","dict");
 setToggle(document.getElementById("tZh"),"no-zhuan","zh");
 const themeBtn=document.getElementById("tTheme");
-function applyTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==="night"?"白天":"夜读";document.querySelector('meta[name="theme-color"]').content=t==="night"?"#16181b":"#ffffff"}
+function applyTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==="night"?"白天":"夜读";document.querySelector('meta[name="theme-color"]').content=t==="night"?"#000000":"#ffffff"}
 applyTheme(store.get("theme",(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"night":"day"));
 themeBtn.onclick=()=>{const t=document.documentElement.dataset.theme==="night"?"day":"night";applyTheme(t);store.set("theme",t)};
 let fs=+store.get("fs","19");
