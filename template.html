@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周易 · 经传</title>
+<meta name="theme-color" content="#ffffff">
+<style>
+:root{
+  --bg:#ffffff; --fg:#1c1c1c; --muted:#6b6b6b; --faint:#9a9a9a; --rule:#e6e6e6;
+  --accent:#2f5d8a; --accent-soft:rgba(47,93,138,.08); --side:#fafafa;
+  --serif:"Noto Serif SC","Source Han Serif SC","Source Han Serif","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --fs:19px;
+}
+[data-theme="night"],[data-theme="dark"]{
+  --bg:#16181b; --fg:#d8d4cc; --muted:#8e8a83; --faint:#6a6660; --rule:#2a2d31;
+  --accent:#8fb3d9; --accent-soft:rgba(143,179,217,.10); --side:#1a1c20;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--serif);font-size:var(--fs);line-height:1.9;-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;gap:14px;padding:0 18px;height:52px;font-family:var(--sans);font-size:14px}
+.bar .title{font-weight:600;letter-spacing:.08em;color:var(--fg);white-space:nowrap}
+.bar .title:hover{text-decoration:none}
+.bar .sp{flex:1}
+.bar .ctl{color:var(--muted);white-space:nowrap}
+.bar .ctl[aria-pressed="true"]{color:var(--accent)}
+.bar .ctl:hover{color:var(--fg)}
+.bar input{font:inherit;border:1px solid var(--rule);background:var(--bg);color:var(--fg);
+  border-radius:4px;padding:5px 9px;width:150px;outline:none}
+.bar input:focus{border-color:var(--accent)}
+#menuBtn{display:none}
+
+/* layout */
+.wrap{display:flex;align-items:flex-start}
+nav.side{position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;width:264px;flex:none;
+  border-right:1px solid var(--rule);background:var(--side);padding:18px 14px 40px;font-family:var(--sans);font-size:13.5px}
+.side h4{margin:18px 4px 8px;font-size:12px;font-weight:600;color:var(--faint);letter-spacing:.12em}
+.side h4:first-child{margin-top:0}
+.side .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.side .grid a{display:flex;flex-direction:column;align-items:center;padding:5px 0 4px;border-radius:4px;color:var(--fg);line-height:1.25}
+.side .grid a .s{font-size:20px;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif;color:var(--muted)}
+.side .grid a .t{font-size:12.5px;font-family:var(--serif)}
+.side .grid a:hover{background:var(--accent-soft);text-decoration:none}
+.side .grid a.on{background:var(--accent-soft);color:var(--accent)}
+.side .grid a.on .s{color:var(--accent)}
+.side .list a{display:block;padding:4px 8px;border-radius:4px;color:var(--fg)}
+.side .list a:hover{background:var(--accent-soft);text-decoration:none}
+.side .list a.on{color:var(--accent);background:var(--accent-soft)}
+
+main{flex:1;min-width:0;padding:44px 28px 120px}
+.page{max-width:40em;margin:0 auto}
+
+/* hexagram head */
+.head{display:flex;gap:28px;align-items:center;margin-bottom:28px}
+.hex{display:flex;flex-direction:column;gap:7px;width:76px;flex:none}
+.hex i{display:flex;justify-content:space-between;height:9px}
+.hex i b{display:block;background:var(--fg);height:100%}
+.hex i.y b{width:100%}
+.hex i.n b{width:43%}
+.head .meta{font-family:var(--sans);font-size:13px;color:var(--faint);letter-spacing:.06em}
+.head h1{margin:2px 0 2px;font-size:2.1em;font-weight:600;letter-spacing:.12em;line-height:1.3}
+.head .sub{color:var(--muted);font-size:.95em}
+
+.gai{color:var(--muted);font-size:.9em;border-left:2px solid var(--accent);padding:2px 0 2px 16px;margin:0 0 40px}
+
+h2{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.14em;
+  margin:44px 0 14px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+h2.big{font-family:var(--serif);font-size:1.25em;color:var(--fg);letter-spacing:.08em;font-weight:600}
+
+.yw{font-size:1.18em;letter-spacing:.03em;margin:0 0 6px}
+.yw .lab{font-family:var(--sans);font-size:12px;color:var(--accent);letter-spacing:.1em;margin-right:10px;vertical-align:2px}
+.zw{margin:0 0 6px;color:var(--fg)}
+.zw .lab{font-family:var(--sans);font-size:12px;color:var(--faint);letter-spacing:.1em;margin-right:10px;vertical-align:1px}
+.bh{font-family:var(--sans);font-size:.8em;line-height:1.85;color:var(--muted);margin:10px 0 0;padding:10px 14px;
+  background:var(--accent-soft);border-radius:4px}
+.bh::before{content:"白话";display:inline-block;font-size:11px;letter-spacing:.12em;color:var(--accent);margin-right:10px;font-weight:600}
+body.no-bh .bh{display:none}
+body.no-zhuan .zhuan{display:none}
+
+.yao{display:flex;gap:20px;padding:22px 0;border-bottom:1px solid var(--rule)}
+.yao:last-child{border-bottom:0}
+.yao .mini{display:flex;flex-direction:column;gap:3px;width:22px;flex:none;padding-top:10px}
+.yao .mini i{display:flex;justify-content:space-between;height:3px}
+.yao .mini i b{display:block;background:var(--rule);height:100%}
+.yao .mini i.y b{width:100%}.yao .mini i.n b{width:40%}
+.yao .mini i.on b{background:var(--accent)}
+.yao .body{flex:1;min-width:0}
+.yao .pos{font-family:var(--sans);font-size:12px;color:var(--accent);letter-spacing:.1em}
+.yao .yt{font-size:1.12em;margin:2px 0 4px}
+.yao .xx{font-size:.92em;color:var(--muted)}
+.yao .xx .lab{font-family:var(--sans);font-size:11.5px;color:var(--faint);letter-spacing:.1em;margin-right:8px}
+
+.para{padding:18px 0;border-bottom:1px solid var(--rule)}
+.para:last-child{border-bottom:0}
+.para .yw{font-size:1.06em}
+.para.note .bh{background:none;padding:0;font-size:.86em}
+.para.note .bh::before{display:none}
+body.no-bh .para.note .bh{display:block}
+
+.pn{display:flex;justify-content:space-between;margin-top:56px;padding-top:18px;border-top:1px solid var(--rule);
+  font-family:var(--sans);font-size:14px}
+.pn a{color:var(--muted)}
+.pn a:hover{color:var(--accent)}
+
+.cover{text-align:left}
+.cover h1{font-size:2.4em;letter-spacing:.2em;margin:0 0 6px;font-weight:600}
+.cover .sub{color:var(--muted);font-family:var(--sans);font-size:14px;margin-bottom:36px}
+.toc8{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:6px 0 30px}
+.toc8 a{display:flex;flex-direction:column;align-items:center;padding:8px 0 6px;color:var(--fg);border-radius:4px;line-height:1.3}
+.toc8 a:hover{background:var(--accent-soft);text-decoration:none}
+.toc8 .s{font-size:26px;color:var(--muted);font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif}
+.toc8 .t{font-size:13px}
+
+.res{padding:14px 0;border-bottom:1px solid var(--rule)}
+.res .where{font-family:var(--sans);font-size:12.5px;color:var(--faint)}
+.res mark{background:var(--accent-soft);color:var(--accent);padding:0 1px}
+.empty{color:var(--muted);font-family:var(--sans);font-size:14px}
+
+.zw.zt{margin-top:22px}
+.cite{font-family:var(--sans);font-size:12.5px;color:var(--faint);margin:10px 0 0}
+.lead{color:var(--muted);font-size:.92em}
+.sd{font-family:var(--sans);font-size:14px;color:var(--muted);margin:0 0 10px;line-height:1.75}
+.sl{margin:0 0 26px}
+.pos a{font-family:var(--sans);font-size:12.5px;letter-spacing:.06em}
+.xline{margin:4px 0;font-size:.92em}.xline a{color:var(--fg)}.xline .lab{font-family:var(--sans);font-size:11.5px;color:var(--faint);margin-right:8px}
+.side .list+h4,.side .grid+h4{margin-top:20px}
+.src .c{cursor:pointer;border-radius:2px}
+body:not(.no-dict) .src .c:hover{background:var(--accent-soft)}
+body.no-dict .src .c{cursor:auto}
+body .src .c.hl2{background:var(--accent-soft);color:var(--accent)}
+body .src .c.hl,body .src .c.hl:hover{background:var(--accent);color:var(--bg)}
+.dict{position:fixed;z-index:30;width:360px;max-height:min(70vh,520px);overflow-y:auto;background:var(--bg);color:var(--fg);
+  border:1px solid var(--rule);border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:14px 18px 10px;font-family:var(--sans);font-size:14px;line-height:1.7}
+.dict .x{position:absolute;right:10px;top:6px;font-size:20px;color:var(--faint);width:32px;height:32px}
+.dict .ent{padding:8px 0;border-bottom:1px solid var(--rule)}
+.dict .ent:last-of-type{border-bottom:0}
+.dict .hw{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.06em;color:var(--fg)}
+.dict .pyh{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--accent);margin-left:10px;letter-spacing:0}
+.dict .sense{margin:3px 0;color:var(--fg)}
+.dict q{color:var(--muted);font-family:var(--serif)}
+.dict q::before{content:"「"}.dict q::after{content:"」"}
+.dict .py{font-weight:400;color:var(--accent);margin-right:2px}
+.dict .dfoot{display:flex;gap:16px;padding-top:6px}
+.dict .dfoot button{color:var(--accent);font-size:13px;min-height:32px}
+.xline .lab{font-family:var(--sans);font-size:11.5px;color:var(--faint);margin-right:8px}
+@media (max-width:600px){.dict{left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-height:55vh;border-radius:10px 10px 0 0;border-width:1px 0 0}}
+@media (max-width:900px){
+  #menuBtn{display:inline}
+  nav.side{position:fixed;left:0;top:52px;z-index:15;transform:translateX(-100%);width:84vw;max-width:320px;
+    box-shadow:none}
+  body.menu nav.side{transform:none;box-shadow:0 0 0 100vw rgba(0,0,0,.25)}
+  main{padding:30px 18px 100px}
+  .bar{gap:12px;padding:0 12px}
+  .bar input{width:96px}
+  .bar .hide-s{display:none}
+  .head{gap:20px}.hex{width:58px;gap:6px}.hex i{height:7px}
+  .toc8{grid-template-columns:repeat(4,1fr)}
+}
+@media print{.bar,nav.side,.pn{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <button id="menuBtn" class="ctl" aria-label="目录">目录</button>
+  <a class="title" href="#home">周易</a>
+  <span class="sp"></span>
+  <input id="q" type="search" placeholder="检索原文" aria-label="检索">
+  <button class="ctl" id="tDict" aria-pressed="true" title="点击原文中的字查词典">词典</button>
+  <button class="ctl" id="tBh" aria-pressed="true">白话</button>
+  <button class="ctl" id="tZh" aria-pressed="true">传</button>
+  <button class="ctl hide-s" id="fMinus" aria-label="缩小字号">A−</button>
+  <button class="ctl hide-s" id="fPlus" aria-label="放大字号">A+</button>
+  <button class="ctl" id="tTheme">夜读</button>
+</header>
+<div class="wrap">
+  <nav class="side" id="side"></nav>
+  <main><div class="page" id="page"></div></main>
+  <div class="dict" id="dict" hidden></div>
+</div>
+<script>
+{
+const DATA=/*__DATA__*/null;
+const G=DATA.gua;
+const SYM=n=>String.fromCodePoint(0x4DC0+n-1);
+const NUMS="一二三四五六七八九十";
+const cnum=n=>n<=10?NUMS[n-1]:n<20?"十"+NUMS[n-11]:NUMS[Math.floor(n/10)-1]+"十"+(n%10?NUMS[n%10-1]:"");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("zy."+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem("zy."+k,v)}catch(e){}}};
+const Z={};DATA.zhuan.forEach(z=>Z[z.id]=z);
+const WY={};DATA.wenyan.forEach(w=>WY[w.attach]=w);
+
+/* 系辞中“子曰”所引之爻：卦号-爻序 → [篇id, 章序(0起)] */
+const CITE={"61-1":["xici-shang",7],"13-4":["xici-shang",7],"28-0":["xici-shang",7],"15-2":["xici-shang",7],"1-5":["xici-shang",7],"60-0":["xici-shang",7],"40-2":["xici-shang",7],"14-5":["xici-shang",11],
+ "31-3":["xici-xia",4],"47-2":["xici-xia",4],"40-5":["xici-xia",4],"21-0":["xici-xia",4],"21-5":["xici-xia",4],"12-4":["xici-xia",4],"50-3":["xici-xia",4],"16-1":["xici-xia",4],"24-0":["xici-xia",4],"41-2":["xici-xia",4],"42-5":["xici-xia",4]};
+
+/* 阅读路线 */
+const STAGES=[
+ {k:"导读",d:"王弼怎样读《易》，以及爻位的基本术语。",items:[{id:"intro",t:"导读 · 王弼的读法"}]},
+ {k:"上经",d:"乾至离，三十卦。依王弼注本：乾卦经文在前，彖、象、文言附后；坤以下各卦，彖传与大象附于卦辞之后，小象附于各爻之后；乾、坤两卦后附文言。",grid:[1,30]},
+ {k:"下经",d:"咸至未济，三十四卦。",grid:[31,64]},
+ {k:"系辞以下",d:"系辞上下、说卦、序卦、杂卦，王弼未注，通行本用韩康伯注，接在经后。",items:[
+   {id:"xici-shang",t:"系辞上传"},{id:"xici-xia",t:"系辞下传"},{id:"shuogua",t:"说卦传"},{id:"xugua",t:"序卦传"},{id:"zagua",t:"杂卦传"}]},
+ {k:"附录",d:"按易传读法挑出的系辞、说卦选读，以及把散附在各卦的彖辞、象辞集成的单篇汇编。",items:[
+   {id:"xici-core",t:"系辞选读"},{id:"shuogua-core",t:"说卦选读"},{id:"tuan",t:"彖传 · 汇编"},{id:"xiang",t:"象传 · 汇编"}]},
+];
+const SEQ=[{id:"home",t:"目录"}];
+STAGES.forEach(s=>{
+  if(s.grid){for(let n=s.grid[0];n<=s.grid[1];n++)SEQ.push({id:"g"+n,t:n+" "+G[n-1].name,n})}
+  else s.items.forEach(it=>SEQ.push(it));
+});
+const POS={};SEQ.forEach((s,i)=>POS[s.id]=i);
+
+function hexHTML(bits,cls,on){let h=`<div class="${cls}">`;for(let i=5;i>=0;i--){const y=bits[i]==="1";h+=`<i class="${y?"y":"n"}${on===i?" on":""}">${y?"<b></b>":"<b></b><b></b>"}</i>`}return h+"</div>"}
+const cell=n=>`<a href="#g${n}" data-r="g${n}" title="${n} ${G[n-1].full}"><span class="s">${SYM(n)}</span><span class="t">${G[n-1].name}</span></a>`;
+
+function buildSide(){
+  let h=`<div class="list"><a href="#home" data-r="home">目录</a></div>`;
+  STAGES.forEach((s,i)=>{
+    h+=`<h4>${cnum(i+1)} · ${s.k}</h4>`;
+    if(s.grid){h+=`<div class="grid">`;for(let n=s.grid[0];n<=s.grid[1];n++)h+=cell(n);h+=`</div>`}
+    else h+=`<div class="list">`+s.items.map(it=>`<a href="#${it.id}" data-r="${it.id}">${it.t}</a>`).join("")+`</div>`;
+  });
+  document.getElementById("side").innerHTML=h;
+}
+
+function chap(sec,ci,showTitle,prefix){
+  const c=sec.chapters[ci];
+  let h=showTitle&&c.title?`<h2 id="${sec.id}-c${ci}">${prefix||""}${c.title}</h2>`:`<span id="${sec.id}-c${ci}"></span>`;
+  return h+c.items.map(it=>it.y
+    ?`<div class="para"><p class="yw"><span class="src">${esc(it.y)}</span></p>${it.s?`<p class="bh">${esc(it.s)}</p>`:""}</div>`
+    :`<div class="para note"><p class="bh">${esc(it.s)}</p></div>`).join("");
+}
+const allChaps=(sec,prefix)=>sec.chapters.map((c,i)=>chap(sec,i,true,prefix)).join("");
+
+function head(meta,title,extra){return `<div class="head" style="display:block"><div class="meta">${meta}</div><h1>${title}</h1>${extra||""}</div>`}
+
+function guaPage(n){
+  const g=G[n-1];
+  let h=`<div class="head">${hexHTML(g.bits,"hex")}<div><div class="meta">${n<=30?"上经":"下经"} · 第${cnum(n)}卦 · 上${g.up}下${g.lo}</div><h1>${g.name}</h1><div class="sub">${g.full}</div></div></div>`;
+  const cite=i=>{const c=CITE[n+"-"+i];return c?`<p class="cite zhuan">系辞${c[0]==="xici-shang"?"上":"下"}传${Z[c[0]].chapters[c[1]].title}有“子曰”发挥此爻 → <a href="#${c[0]}-c${c[1]}">去读</a></p>`:""};
+  const yaoHTML=(y,i,withX)=>`<div class="yao" id="y${i}">${hexHTML(g.bits,"mini",i<6?i:-1)}<div class="body"><div class="pos"><span class="src">${y.p}</span></div><p class="yt"><span class="src">${esc(y.t)}</span></p>${withX?`<p class="xx zhuan"><span class="lab">象曰</span><span class="src">${esc(y.x)}</span></p>`:""}<p class="bh">${esc(y.b)}</p>${cite(i)}</div></div>`;
+  h+=`<p class="gai">${esc(g.gai)}</p>`;
+  if(n===1){
+    /* 王弼本乾卦：经文在前，彖、象在后，再接文言 */
+    h+=`<h2>经</h2><p class="yw"><span class="src">${esc(g.gua)}</span></p><p class="bh">${esc(g.sg)}</p>`;
+    h+=g.yao.map((y,i)=>yaoHTML(y,i,false)).join("");
+    h+=`<div class="zhuan"><h2>彖传</h2><p class="zw"><span class="lab">彖曰</span><span class="src">${esc(g.tuan)}</span></p><p class="bh">${esc(g.st)}</p>`;
+    h+=`<h2>象传</h2><p class="zw"><span class="lab">象曰</span><span class="src">${esc(g.xiang)}</span></p><p class="bh">${esc(g.sx)}</p>`;
+    h+=g.yao.map((y,i)=>`<p class="xline"><a class="lab" href="#g1-y${i}">${y.p}</a><span class="src">${esc(y.x)}</span></p>`).join("")+`</div>`;
+  }else{
+    h+=`<h2>卦辞</h2><p class="yw"><span class="src">${esc(g.gua)}</span></p><p class="bh">${esc(g.sg)}</p>`;
+    h+=`<div class="zhuan"><p class="zw zt"><span class="lab">彖曰</span><span class="src">${esc(g.tuan)}</span></p><p class="bh">${esc(g.st)}</p>`;
+    h+=`<p class="zw zt"><span class="lab">象曰</span><span class="src">${esc(g.xiang)}</span></p><p class="bh">${esc(g.sx)}</p></div>`;
+    h+=`<h2>爻辞</h2>`;
+    h+=g.yao.map((y,i)=>yaoHTML(y,i,true)).join("");
+  }
+  const w=WY[g.name];
+  if(w)h+=`<h2 class="big" id="wenyan">${w.title}</h2>`+allChaps(w);
+  return h;
+}
+
+function collectPage(isT){
+  let h=head("汇编",isT?"彖传":"象传");
+  h+=`<p class="gai">${isT?"彖传解释卦名与卦辞，总论一卦之体，点明卦主。依上下经分为上下两篇，共六十四则。":"象传分大象与小象。大象解释上下两体之象，并引出君子应取法的德行；小象逐爻解释爻辞，共三百八十六则。依上下经分为上下两篇。"}小象的白话见各卦页。</p>`;
+  [[0,30,"上"],[30,64,"下"]].forEach(([a,b,t])=>{
+    h+=`<h2 class="big">${isT?"彖传":"象传"}${t}</h2>`;
+    h+=G.slice(a,b).map(g=>`<div class="para"><div class="pos"><a href="#g${g.n}">${SYM(g.n)} ${g.n} ${g.name}</a></div>`+
+      (isT?`<p class="yw"><span class="src">${esc(g.tuan)}</span></p><p class="bh">${esc(g.st)}</p>`:`<p class="yw"><span class="src">${esc(g.xiang)}</span></p><p class="bh">${esc(g.sx)}</p>`+g.yao.map((y,i)=>`<p class="xline"><a class="lab" href="#g${g.n}-y${i}">${y.p}</a><span class="src">${esc(y.x)}</span></p>`).join(""))+`</div>`).join("");
+  });
+  return h;
+}
+
+function homePage(){
+  let h=`<div class="cover"><h1>周易</h1><div class="sub">经 · 十翼 · 白话　|　依王弼注本编次</div>`;
+  h+=`<p class="lead">六十四卦依上下经次序，彖、象、文言随经附注；系辞、说卦、序卦、杂卦接在经后。每段原文下附白话，取王弼义理之说。点原文中的字可查词典；上方“白话”“传”可分别隐去。</p>`;
+  STAGES.forEach((s,i)=>{
+    h+=`<h2>${cnum(i+1)} · ${s.k}</h2><p class="sd">${s.d}</p>`;
+    if(s.grid){h+=`<div class="toc8">`;for(let n=s.grid[0];n<=s.grid[1];n++)h+=`<a href="#g${n}"><span class="s">${SYM(n)}</span><span class="t">${G[n-1].name}</span></a>`;h+=`</div>`}
+    else h+=`<p class="sl">`+s.items.map(it=>`<a href="#${it.id}">${it.t}</a>`).join("　")+`</p>`;
+  });
+  return h+`</div>`;
+}
+
+const xs=Z["xici-shang"],xx=Z["xici-xia"],sg=Z["shuogua"],xg=Z["xugua"];
+const PAGES={
+  home:()=>homePage(),
+  intro:()=>head("导读",DATA.intro.title)+allChaps(DATA.intro),
+  "xici-core":()=>head("附录","系辞选读")+`<p class="gai">从系辞上下传选出最能代表易传理论的七章，先读这些。其余各章留到最后通读全篇时再读。</p>`
+     +[0,1,2,4,11].map(i=>chap(xs,i,true,"系辞上传 · ")).join("")+[8,9].map(i=>chap(xx,i,true,"系辞下传 · ")).join(""),
+  "shuogua-core":()=>head("附录","说卦选读")+`<p class="gai">说卦第七至十章：八卦之德、动物与人身的取象、乾坤六子。第十一章的长篇取象留到最后再读；王弼本就不主张拘泥于取象。</p>`
+     +[6,7,8,9].map(i=>chap(sg,i,true,"说卦传 · ")).join(""),
+  xugua:()=>head("易传","序卦传")+allChaps(xg),
+  zagua:()=>head("易传","杂卦传")+allChaps(Z["zagua"]),
+  "xici-shang":()=>head("易传","系辞上传")+allChaps(xs),
+  "xici-xia":()=>head("易传","系辞下传")+allChaps(xx),
+  shuogua:()=>head("易传","说卦传")+allChaps(sg),
+  tuan:()=>collectPage(true),
+  xiang:()=>collectPage(false),
+};
+
+function pnHTML(id){
+  const i=POS[id];if(i===undefined)return"";
+  const p=SEQ[i-1],n=SEQ[i+1];
+  return `<div class="pn">${p?`<a href="#${p.id}">← ${p.t}</a>`:"<span></span>"}${n?`<a href="#${n.id}">${n.t} →</a>`:"<span></span>"}</div>`;
+}
+
+/* search */
+let INDEX=null;
+function buildIndex(){
+  INDEX=[];
+  G.forEach(g=>{
+    const w=`${g.n} ${g.name} · `;
+    INDEX.push({h:"#g"+g.n,w:w+"卦辞",t:g.gua},{h:"#g"+g.n,w:w+"彖传",t:g.tuan},{h:"#g"+g.n,w:w+"大象",t:g.xiang});
+    g.yao.forEach((y,i)=>INDEX.push({h:`#g${g.n}-y${i}`,w:w+y.p,t:y.t},{h:`#g${g.n}-y${i}`,w:w+y.p+" 小象",t:y.x}));
+  });
+  DATA.wenyan.forEach(s=>s.chapters.forEach(c=>c.items.forEach(it=>{if(it.y)INDEX.push({h:`#g${s.attach==="乾"?1:2}-wenyan`,w:s.title,t:it.y})})));
+  DATA.zhuan.forEach(s=>s.chapters.forEach((c,ci)=>c.items.forEach(it=>{if(it.y)INDEX.push({h:`#${s.id}-c${ci}`,w:s.title+(c.title?" · "+c.title:""),t:it.y})})));
+}
+function searchPage(q){
+  if(!INDEX)buildIndex();q=q.trim();
+  let h=head("检索",esc(q));
+  const hits=INDEX.filter(r=>r.t.includes(q));
+  if(!hits.length)return h+`<p class="empty">原文中没有“${esc(q)}”。</p>`;
+  const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g");
+  return h+`<p class="empty">${hits.length} 处</p>`+hits.slice(0,300).map(r=>`<div class="res"><div class="where"><a href="${r.h}">${r.w}</a></div><div>${esc(r.t).replace(re,m=>`<mark>${m}</mark>`)}</div></div>`).join("");
+}
+
+/* router: #id 或 #id-锚点 */
+function parse(raw){
+  if(PAGES[raw]||/^g\d+$/.test(raw))return[raw,null];
+  const m=raw.match(/^(.+)-(c\d+|y\d|wenyan)$/);
+  if(m&&(PAGES[m[1]]||/^g\d+$/.test(m[1])))return[m[1],m[2]];
+  return["home",null];
+}
+function route(){
+  const [r,anchor]=parse(decodeURIComponent(location.hash.slice(1))||"home");
+  const page=document.getElementById("page");
+  let id=r,title;
+  if(/^g\d+$/.test(r)&&+r.slice(1)>=1&&+r.slice(1)<=64){page.innerHTML=guaPage(+r.slice(1));title=G[+r.slice(1)-1].full}
+  else{if(!PAGES[r])id="home";page.innerHTML=PAGES[id]();title=(SEQ[POS[id]]||{}).t}
+  page.innerHTML+=pnHTML(id);
+  wrapSrc(page);closeDict();
+  document.title=(title&&id!=="home"?title+" · ":"")+"周易";
+  document.querySelectorAll("#side a").forEach(a=>a.classList.toggle("on",a.dataset.r===id));
+  const on=document.querySelector("#side a.on");if(on)on.scrollIntoView({block:"nearest"});
+  document.body.classList.remove("menu");
+  const t=anchor&&document.getElementById(anchor.startsWith("c")?r+"-"+anchor:anchor);
+  if(t)scrollTo(0,t.getBoundingClientRect().top+scrollY-64);else scrollTo(0,0);
+}
+
+/* 词典 */
+const ZI=DATA.zi,CI=DATA.ci;let CIMAX=1;for(const k in CI)CIMAX=Math.max(CIMAX,[...k].length);
+const isHan=c=>/[㐀-鿿]/.test(c);
+function wrapSrc(root){
+  root.querySelectorAll(".src").forEach(el=>{
+    el.innerHTML=[...el.textContent].map(c=>isHan(c)?`<span class="c">${c}</span>`:esc(c)).join("");
+  });
+}
+function glossHTML(g){
+  return g.split(/(?=[①②③④⑤⑥⑦⑧⑨])/).map(p=>`<p class="sense">${esc(p).replace(/「(.*?)」/g,'<q>$1</q>').replace(/〔(.*?)〕/g,'<b class="py">$1</b>')}</p>`).join("");
+}
+const dictEl=document.getElementById("dict");let hlEls=[];
+function closeDict(){dictEl.hidden=true;hlEls.forEach(e=>e.classList.remove("hl","hl2"));hlEls=[]}
+function openDict(span){
+  closeDict();
+  const src=span.parentElement,cs=[...src.querySelectorAll(".c")],i=cs.indexOf(span);
+  const txt=[...src.textContent];
+  // 把 .c 索引映射到文本位置
+  const pos=[];[...src.childNodes].reduce((k,n)=>{if(n.nodeType===1){pos.push(k);return k+1}return k+[...n.textContent].length},0);
+  const ti=pos[i];
+  const words=[];const seen=new Set();
+  for(let L=Math.min(CIMAX,txt.length);L>=2;L--)for(let st=Math.max(0,ti-L+1);st<=ti&&st+L<=txt.length;st++){
+    const w=txt.slice(st,st+L).join("");if(CI[w]&&!seen.has(w)){seen.add(w);words.push([w,st,L])}
+  }
+  const best=words[0];
+  cs.forEach((c,k)=>{if(best&&pos[k]>=best[1]&&pos[k]<best[1]+best[2]){c.classList.add("hl2");hlEls.push(c)}});
+  span.classList.add("hl");hlEls.push(span);
+  const ch=span.textContent,z=ZI[ch];
+  let h=`<button class="x" aria-label="关闭">×</button>`;
+  words.slice(0,3).forEach(([w])=>{h+=`<div class="ent"><div class="hw">${w}<span class="pyh">${esc(CI[w][0])}</span></div>${glossHTML(CI[w][1])}</div>`});
+  h+=`<div class="ent"><div class="hw">${ch}<span class="pyh">${z?esc(z[0]):""}</span></div>${z?glossHTML(z[1]):'<p class="sense">未收</p>'}</div>`;
+  h+=`<div class="dfoot"><button data-q="${ch}">检索“${ch}”</button>${best?`<button data-q="${best[0]}">检索“${best[0]}”</button>`:""}</div>`;
+  dictEl.innerHTML=h;dictEl.hidden=false;
+  if(innerWidth>600){
+    const r=span.getBoundingClientRect(),W=dictEl.offsetWidth,H=dictEl.offsetHeight;
+    let x=Math.min(Math.max(12,r.left-20),innerWidth-W-12),y=r.bottom+10;
+    if(y+H>innerHeight-12)y=Math.max(64,r.top-H-10);
+    dictEl.style.left=x+"px";dictEl.style.top=y+"px";
+  }else{dictEl.style.left="";dictEl.style.top=""}
+}
+const dictBtn=document.getElementById("tDict");
+document.getElementById("page").addEventListener("click",e=>{
+  const c=e.target.closest(".c");
+  if(c&&dictBtn.getAttribute("aria-pressed")==="true"&&!getSelection().toString()){e.preventDefault();openDict(c)}
+  else if(!e.target.closest(".dict"))closeDict();
+});
+dictEl.addEventListener("click",e=>{
+  if(e.target.closest(".x"))closeDict();
+  const q=e.target.dataset&&e.target.dataset.q;
+  if(q){closeDict();qi.value=q;document.getElementById("page").innerHTML=searchPage(q);scrollTo(0,0)}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDict()});
+addEventListener("scroll",()=>{if(innerWidth>600&&!dictEl.hidden){closeDict()}},{passive:true});
+
+/* controls */
+function setToggle(btn,cls,key){
+  const v=store.get(key,"1")==="1";btn.setAttribute("aria-pressed",v);document.body.classList.toggle(cls,!v);
+  btn.onclick=()=>{const nv=btn.getAttribute("aria-pressed")!=="true";btn.setAttribute("aria-pressed",nv);document.body.classList.toggle(cls,!nv);store.set(key,nv?"1":"0")};
+}
+setToggle(document.getElementById("tBh"),"no-bh","bh");
+setToggle(dictBtn,"no-dict","dict");
+setToggle(document.getElementById("tZh"),"no-zhuan","zh");
+const themeBtn=document.getElementById("tTheme");
+function applyTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==="night"?"白天":"夜读";document.querySelector('meta[name="theme-color"]').content=t==="night"?"#16181b":"#ffffff"}
+applyTheme(store.get("theme","day"));
+themeBtn.onclick=()=>{const t=document.documentElement.dataset.theme==="night"?"day":"night";applyTheme(t);store.set("theme",t)};
+let fs=+store.get("fs","19");
+const applyFs=()=>document.documentElement.style.setProperty("--fs",fs+"px");applyFs();
+document.getElementById("fPlus").onclick=()=>{fs=Math.min(26,fs+1);applyFs();store.set("fs",fs)};
+document.getElementById("fMinus").onclick=()=>{fs=Math.max(15,fs-1);applyFs();store.set("fs",fs)};
+document.getElementById("menuBtn").onclick=()=>document.body.classList.toggle("menu");
+document.querySelector("main").addEventListener("click",()=>document.body.classList.remove("menu"));
+const qi=document.getElementById("q");let qt;
+qi.addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{if(!qi.value.trim()){route();return}document.getElementById("page").innerHTML=searchPage(qi.value);scrollTo(0,0)},250)});
+addEventListener("hashchange",()=>{qi.value="";route()});
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"||e.altKey||e.ctrlKey||e.metaKey)return;
+  const [r]=parse(location.hash.slice(1)||"home");const i=POS[r];if(i===undefined)return;
+  if(e.key==="ArrowLeft"&&i>0)location.hash=SEQ[i-1].id;
+  if(e.key==="ArrowRight"&&i<SEQ.length-1)location.hash=SEQ[i+1].id;
+});
+buildSide();
+route();
+}
+</script>
+</body>
+</html>
