@@ -83,7 +83,7 @@ data["zi"]=load_dict("z1.txt")
 data["ci"]=load_dict("ci.txt")
 tpl = (pathlib.Path(__file__).parent / "template.html").read_text(encoding="utf-8")
 html = tpl.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
-out = pathlib.Path(__file__).parent / "docs" / "index.html"
+out = pathlib.Path(__file__).parent / "index.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")
 chars = sum(len(re.sub(r"\s", "", p.read_text(encoding="utf-8"))) for p in D.glob("*.txt"))
