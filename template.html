@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>周易 · 经传</title>
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="周易">
 <style>
 :root{
   --bg:#ffffff; --fg:#1c1c1c; --muted:#6b6b6b; --faint:#9a9a9a; --rule:#e6e6e6;
@@ -439,6 +445,7 @@ document.addEventListener("keydown",e=>{
 });
 buildSide();
 route();
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window.self)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }
 </script>
 </body>

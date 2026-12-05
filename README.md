@@ -18,6 +18,7 @@
 data/        经传原文与白话（每卦一行一项，见 g01.txt 的格式）
 dict/        词典：z1.txt 单字，ci.txt 词条（字|拼音|释义）
 template.html  页面模板
+static/      PWA 文件：manifest、sw.js、图标（构建时复制到 docs/）
 build.py     生成 docs/index.html
 docs/        GitHub Pages 发布目录
 ```

@@ -87,5 +87,12 @@ out = pathlib.Path(__file__).parent / "docs" / "index.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")
 (out.parent / ".nojekyll").write_text("", encoding="utf-8")
+import shutil, hashlib
+static = pathlib.Path(__file__).parent / "static"
+for f in static.iterdir():
+    shutil.copy(f, out.parent / f.name)
+build_id = hashlib.sha1(html.encode("utf-8")).hexdigest()[:10]
+sw = out.parent / "sw.js"
+sw.write_text(sw.read_text(encoding="utf-8").replace("__BUILD__", build_id), encoding="utf-8")
 chars = sum(len(re.sub(r"\s", "", p.read_text(encoding="utf-8"))) for p in D.glob("*.txt"))
 print("ok", out, len(html), "bytes;", chars, "chars of text")
